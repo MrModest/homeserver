@@ -1,6 +1,6 @@
 # Tududi
 
-This role deploys Tududi 2.0.1 with PostgreSQL 18.6 (`18.6-bookworm`).
+This role deploys Tududi 2.1.5 with PostgreSQL 18.6 (`18.6-bookworm`).
 PostgreSQL runs as the shared application UID/GID. Tududi's entrypoint uses
 `PUID`/`PGID` to drop privileges before starting the application. Both services
 join `nginxnetwork`; no host ports are published.
@@ -13,7 +13,7 @@ and Compose files under `{{ p_dirs.compose_files }}/tududi`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `tdu_app_version` | `2.0.1` | Tududi image tag |
+| `tdu_app_version` | `2.1.5` | Tududi image tag |
 | `tdu_pg_version` | `18.6-bookworm` | PostgreSQL image tag |
 | `tdu_db_password` | `placeholder` | Database password, supplied from the vault |
 
@@ -39,13 +39,13 @@ audit logs or notification history. Users must sign in again and recreate API
 tokens and CalDAV connections. Other integrations such as two-factor sign-in,
 SSO links and push notifications also require setup again if previously used.
 
-## Enabling
+## Deployment
 
-Tududi is disabled by `when: false` on its role import in `main.yml` because of
-the [DST scheduler bug](https://github.com/chrisvel/tududi/issues/2085).
-The app and PostgreSQL containers are stopped; PostgreSQL data remains on disk.
+Tududi is enabled in `main.yml`. Version 2.1.5 includes `node-cron ~4.6.0`,
+which fixes the [DST scheduler bug](https://github.com/chrisvel/tududi/issues/2085)
+that previously required stopping the app.
 
-To enable, remove that condition and deploy:
+To deploy:
 
 ```sh
 ansible-playbook main.yml --tags tududi
@@ -53,3 +53,11 @@ ansible-playbook main.yml --tags tududi
 
 Compose starts PostgreSQL first and waits for its health check before starting
 Tududi. No further SQLite migration is needed.
+
+The 2026-11-27 upgrade to 2.1.5 was preceded by the stopped-data ZFS snapshot
+`fast/apps-data/tududi@pre-2.1.5-20261127T224258Z` and a protected Compose
+configuration backup at
+`/mnt/pools/fast/upgrade-backups/tududi-20261127T224258Z/compose`.
+The downloaded image contains node-cron 4.6.0 and passed 30 forward-progress
+checks across the reported Europe/Berlin DST boundary. Deployment completed
+without pending database migrations and the HTTPS endpoint returned 200.
