@@ -1,0 +1,4 @@
+---
+ngon_app_version: 'v0.22.0'
+ngon_app_host: 'nogon.{{ p_base_domain }}'
+ngon_access_token: ''

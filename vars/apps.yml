@@ -53,6 +53,9 @@ g_services:
   - slug: readeck
     hostname: readeck
     port: 8000
+  - slug: nogon
+    hostname: nogon
+    port: 4433
   - slug: cronicle
     hostname: 192.168.178.34
     port: 3012

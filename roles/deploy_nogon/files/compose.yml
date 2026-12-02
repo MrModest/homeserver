@@ -1,0 +1,22 @@
+services:
+  nogon:
+    image: ghcr.io/asciimoo/nogon:${APP_VERSION}
+    container_name: nogon
+    hostname: nogon
+    user: '${APP_USER}:${APP_GROUP}'
+    working_dir: /nogon/data
+    environment:
+      TZ: ${TIMEZONE}
+      XDG_CONFIG_HOME: /nogon/data/.config
+      NOGON_DATA_DIR: /nogon/data
+      NOGON__SERVER__ADDRESS: 0.0.0.0:4433
+      NOGON__SERVER__BASE_URL: ${APP_URL}
+      NOGON__APP__ACCESS_TOKEN: ${ACCESS_TOKEN:?Set ACCESS_TOKEN before starting Nogon}
+    volumes:
+      - '${APP_DATA_PATH}/data:/nogon/data'
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: nginxnetwork

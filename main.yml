@@ -177,6 +177,15 @@
         - applications
         - readeck
 
+    - name: Deploy 'nogon'
+      ansible.builtin.import_role:
+        name: deploy_nogon
+      vars:
+        ngon_access_token: '{{ v_nogon.access_token }}'
+      tags:
+        - applications
+        - nogon
+
     - name: Deploy 'wallos'
       ansible.builtin.import_role:
         name: deploy_wallos
