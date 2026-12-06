@@ -58,6 +58,8 @@ services:
       - ${APP_DATA_PATH}/config:/etc/opencloud
       - ${APP_DATA_PATH}/apps:/var/lib/opencloud/web/assets/apps
       - ${DATA_PATH}/data:/var/lib/opencloud
+    mem_limit: 1536m
+    memswap_limit: 1536m
     restart: unless-stopped
 
   radicale:
