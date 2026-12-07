@@ -186,6 +186,13 @@
         - applications
         - nogon
 
+    - name: Deploy 'goaliath'
+      ansible.builtin.import_role:
+        name: deploy_goaliath
+      tags:
+        - applications
+        - goaliath
+
     - name: Deploy 'wallos'
       ansible.builtin.import_role:
         name: deploy_wallos

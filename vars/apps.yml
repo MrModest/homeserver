@@ -56,6 +56,9 @@ g_services:
   - slug: nogon
     hostname: nogon
     port: 4433
+  - slug: goaliath
+    hostname: goaliath
+    port: 3000
   - slug: cronicle
     hostname: 192.168.178.34
     port: 3012

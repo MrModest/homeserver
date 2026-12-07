@@ -25,6 +25,7 @@
           - '{"name":"ChangeDetection","icon":"di:changedetection","url":"https://changedetection.modestlab.dev","container":"changedetection"}'
           - '{"name":"Home Assistant","icon":"di:home-assistant","url":"https://ha.modestlab.dev","check":"http://192.168.178.60:8123/"}'
           - '{"name":"Tududi","icon":"di:tududi.png","url":"https://tududi.modestlab.dev","container":"tududi"}'
+          - '{"name":"Goaliath","icon":"mdi:bullseye-arrow","url":"https://goaliath.modestlab.dev","container":"goaliath"}'
     - type: extension
       title: AI
       url: http://glance-ext:9999/apps

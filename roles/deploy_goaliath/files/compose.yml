@@ -1,0 +1,21 @@
+services:
+  goaliath:
+    image: ghcr.io/mrmodest/goaliath:${APP_VERSION}
+    container_name: goaliath
+    hostname: goaliath
+    user: '${APP_USER}:${APP_GROUP}'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp
+    environment:
+      TZ: ${TIMEZONE}
+    volumes:
+      - '${APP_DATA_PATH}/data:/data'
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: nginxnetwork
