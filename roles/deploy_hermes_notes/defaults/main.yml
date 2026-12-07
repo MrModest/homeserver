@@ -1,10 +1,10 @@
 ---
-hnts_hermes_version: v0.22.5
+hnts_hermes_version: v0.23.6
 
-# Restores time-based resets removed in Hermes v2026.9.11. Pin plugin code
-# independently of the image; this revision is plugin v0.4.0 (no runtime deps).
+# Pin the reset plugin independently of the Hermes image. This is the first
+# upstream commit with opt-in chat notices (PR #22).
 hnts_session_reset_plugin_repo: https://github.com/fastfinge/hermes-session-reset-policy.git
-hnts_session_reset_plugin_version: 76ad1aecc4067f74158ca69c40d74c56451ebef2
+hnts_session_reset_plugin_version: 5a3455f34e9595b48ea0e623bd1dd63179cbd574
 
 # OpenZFS >= 2.2 on the host is still recommended (Ubuntu 22.04's GA kernel
 # ships 2.1.5, the HWE kernel 2.2.x; check `zfs version`). 2.5.0-2.6.1 required

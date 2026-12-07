@@ -36,6 +36,7 @@ plugins:
 session_reset:
   mode: idle
   idle_minutes: 30
+  notify: true
 gateway:
   platforms:
     telegram:
@@ -47,7 +48,7 @@ onboarding:
 # Hermes migrates this file in place on upgrade and writes the resulting version
 # back here. Keep it at whatever the running image last migrated to: a lower
 # number replays migrations that have already been applied to the live config.
-_config_version: 44
+_config_version: 56
 mcp_servers:
   hatchdoor:
     url: http://hatchdoor:42824/mcp
