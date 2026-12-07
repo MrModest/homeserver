@@ -1,6 +1,8 @@
 services:
   mail-relay:
     image: ${TELEGRAM_IMAGE}
+    build: ./formatter
+    pull_policy: build
     container_name: mail-relay
     restart: unless-stopped
     environment:

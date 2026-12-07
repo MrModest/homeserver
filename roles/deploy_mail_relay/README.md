@@ -9,8 +9,10 @@ The gateway is deployed; app SMTP settings are managed by their own roles.
 
 ## Container and delivery
 
-The image is `kostyaesmukov/smtp_to_telegram`, pinned to digest
-`sha256:44ae24d5ed375343faec3c9093afbd5d74b133c87482f81ad70fef3091fd5a24`.
+The image is built locally as `homeserver/mail-relay:telegram-html` from
+`KostyaEsmukov/smtp_to_telegram` commit
+`94c1c3831ac26485966a97a9f370ba85aaa9e5a5`, with the formatting extension in
+`files/formatter/`. The build runs the upstream tests and formatting tests.
 It joins only the existing `nginxnetwork`, publishes no host ports and has no
 Caddy route. Any container on that network can submit notifications. Outbound
 HTTPS to Telegram is required; no email account or DNS records are needed.
@@ -23,9 +25,18 @@ while Telegram is unavailable. Retrying after partial success can duplicate
 messages or attachments. SMTP success means Telegram accepted the notification,
 not that someone read it.
 
-Telegram receives the envelope sender and recipients, subject and plain-text
-body. HTML-only mail is converted to text; long messages get a shortened preview
-plus the full text as a file. Attachments are uploaded as files or photos, up to
+Telegram receives the envelope sender and recipients, subject and body. When
+mail has an HTML part, the relay prefers it and sends Telegram HTML formatting:
+bold headings and subject, bold/italic/underlined/struck text, named links,
+paragraph breaks and bullet lists. Email layout tables become text rows; CSS,
+scripts and page metadata are removed. Only HTTP, HTTPS and mailto links are
+preserved. Addresses, subject and attachment details are escaped as text.
+Plain-text mail stays literal, so its punctuation cannot become formatting.
+
+If the formatted payload exceeds 4095 UTF-16 units, including markup, the relay
+uses its existing plain-text message instead. Long plain-text messages get a
+shortened preview plus the full text as a file. This conservative limit avoids
+cutting HTML tags or exceeding Telegram's message limit. Attachments are uploaded as files or photos, up to
 50 MiB per file (photos use the gateway's 10 MiB default); complete SMTP messages
 are limited to the gateway's 50 MiB default, including MIME encoding. This is a
 rendered notification, not an archive of the original MIME message. Bot chats
@@ -46,7 +57,9 @@ v_mail_relay:
 `main.yml` passes these as `mlr_telegram_bot_token` and `mlr_telegram_chat_id`.
 The shared `tasks/compose_up.yml` flow renders Compose and `.env` with mode `0600`
 for this role only. It creates the usual role dataset, but the gateway stores no
-persistent data and mounts no volumes.
+persistent data and mounts no volumes. Ansible copies the formatter build context
+before starting Compose and rebuilds it on deployment. The first build needs
+access to GitHub, the Go module proxy and the base image registry.
 
 After approval, deploy only this role:
 
@@ -57,7 +70,8 @@ ansible-playbook main.yml --tags mail_relay
 For the first test, submit one plain-text message from a container on
 `nginxnetwork` to `mail-relay:2525`, using `notify@telegram.invalid` as the
 recipient, then check the SMTP response, container logs and Telegram chat. Follow
-with an HTML message and a small attachment, and confirm that a Telegram outage
+with an HTML message containing bold text and a named link, then a small
+attachment. Confirm that formatting renders without visible tags and a Telegram outage
 returns an SMTP error before enabling more notifications.
 
 ## Sending apps

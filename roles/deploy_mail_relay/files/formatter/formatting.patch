@@ -1,0 +1,97 @@
+--- a/smtp_to_telegram.go
++++ b/smtp_to_telegram.go
+@@ -65,6 +65,7 @@
+ }
+ 
+ type FormattedEmail struct {
++	htmlText string
+ 	text        string
+ 	attachments []*FormattedAttachment
+ }
+@@ -330,6 +331,11 @@
+ 	// out of the box.
+ 	//
+ 	// See: https://golang.org/pkg/net/http/#ProxyFromEnvironment
++	values := url.Values{"chat_id": {chatId}, "text": {message.text}}
++	if message.htmlText != "" {
++		values.Set("text", message.htmlText)
++		values.Set("parse_mode", "HTML")
++	}
+ 	resp, err := client.PostForm(
+ 		// https://core.telegram.org/bots/api#sendmessage
+ 		fmt.Sprintf(
+@@ -337,7 +343,7 @@
+ 			telegramConfig.telegramApiPrefix,
+ 			telegramConfig.telegramBotToken,
+ 		),
+-		url.Values{"chat_id": {chatId}, "text": {message.text}},
++		values,
+ 	)
+ 	if err != nil {
+ 		return nil, err
+@@ -509,6 +515,8 @@
+ 		)
+ 	}
+ 
++	htmlText := FormatTelegramHTML(e.MailFrom.String(), JoinEmailAddresses(e.RcptTo),
++		env.GetHeader("subject"), env.HTML, text, formattedAttachmentsDetails, telegramConfig)
+ 	fullMessageText, truncatedMessageText := FormatMessage(
+ 		e.MailFrom.String(),
+ 		JoinEmailAddresses(e.RcptTo),
+@@ -520,6 +528,7 @@
+ 	if truncatedMessageText == "" { // no need to truncate
+ 		return &FormattedEmail{
+ 			text:        fullMessageText,
++			htmlText: htmlText,
+ 			attachments: attachments,
+ 		}, nil
+ 	} else {
+@@ -539,6 +548,7 @@
+ 		attachments := append([]*FormattedAttachment{at}, attachments...)
+ 		return &FormattedEmail{
+ 			text:        truncatedMessageText,
++			htmlText: htmlText,
+ 			attachments: attachments,
+ 		}, nil
+ 	}
+--- a/smtp_to_telegram_test.go
++++ b/smtp_to_telegram_test.go
+@@ -194,9 +194,9 @@
+ 	exp :=
+ 		"From: from@test\n" +
+ 			"To: to@test\n" +
+-			"Subject: Test subj\n" +
+-			"\n" +
+-			"Text body"
++			"Subject: <b>Test subj</b>\n" +
++			"\n" +
++			"HTML body"
+ 	assert.Equal(t, exp, h.RequestMessages[0])
+ }
+ 
+@@ -232,9 +232,9 @@
+ 	exp :=
+ 		"From: from@test\n" +
+ 			"To: to@test\n" +
+-			"Subject: Test subj\n" +
+-			"\n" +
+-			"Text body\n" +
++			"Subject: <b>Test subj</b>\n" +
++			"\n" +
++			"HTML body\n" +
+ 			"\n" +
+ 			"Attachments:\n" +
+ 			"- 🔗 inline.jpg (image/jpeg) 3B, discarded\n" +
+@@ -298,9 +298,9 @@
+ 	exp :=
+ 		"From: from@test\n" +
+ 			"To: to@test\n" +
+-			"Subject: Test subj\n" +
+-			"\n" +
+-			"Text body\n" +
++			"Subject: <b>Test subj</b>\n" +
++			"\n" +
++			"HTML body\n" +
+ 			"\n" +
+ 			"Attachments:\n" +
+ 			"- 🔗 inline.jpg (image/jpeg) 3B, sending...\n" +
