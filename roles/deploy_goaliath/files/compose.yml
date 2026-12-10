@@ -11,6 +11,7 @@ services:
       - /tmp
     environment:
       TZ: ${TIMEZONE}
+      GOALIATH_ACCEPT_GEMMA_TERMS: "true"   # enables semantic search (accepts the Gemma terms)
     volumes:
       - '${APP_DATA_PATH}/data:/data'
     restart: unless-stopped
