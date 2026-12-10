@@ -8,6 +8,26 @@
 - Ubuntu Server 22.04 LTS
 - First installation should be finished before this playbook to run
 
+## Run from a control machine
+
+Install ansible-core 2.21 or newer, SOPS 3.13.3 or newer, and the Ansible
+collections from `requirements.yml`. Keep a local `inventory.yml` and make
+sure Ansible can reach the hosts over SSH.
+
+The playbooks decrypt `vars/vault.sops.yml` with an age private key. SOPS looks
+for `sops/age/keys.txt` under `$XDG_CONFIG_HOME` when set. The default directory
+is `~/.config` on Linux and `~/Library/Application Support` on macOS. Set
+`SOPS_AGE_KEY_FILE` if your key lives elsewhere. Keep the private key outside Git.
+
+To give another control machine access, use `age-keygen` from age 1.4 or newer
+to generate a separate post-quantum key there. Add only its `age1pq1…` public
+recipient to `.sops.yaml`. From a machine that already has
+access, run `sops updatekeys vars/vault.sops.yml` and commit the updated files.
+Each enrolled machine can read the entire vault.
+
+Check decryption with `sops decrypt vars/vault.sops.yml >/dev/null`. Edit
+secrets with `sops edit vars/vault.sops.yml`.
+
 ## Current hardware
 
 - Home server CPU: Intel Xeon E3-1245 v5, 4 cores / 8 threads, 3.5 GHz base and up to 3.9 GHz turbo.
@@ -34,10 +54,7 @@
     - meant to be "global" across the whole homeserver
     - to store all global values except passwords/secrets
   - with prefix `v_`
-    - described in `vars/vault.yml`
-    - meant to store passwords and secrets
-    - encrypted with password written in `.vault_pass` file
-    - not supposed to be shared and should be stored only localy
+    - stored in `vars/vault.sops.yml` with SOPS-encrypted values
   - with prefix `p_`
     - described in `main.yaml` (the entrypoint-playbook) in `vars` section
     - meant to be playbook-run scoped variables

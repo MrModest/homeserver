@@ -2,7 +2,6 @@
 - name: Configure the home server
   hosts: homeserver
   vars_files:
-    - vars/vault.yml
     - vars/apps.yml
   vars:
     p_host_id: '{{ g_ips.homelab }}'
@@ -28,6 +27,13 @@
       directory: '0754'
 
     p_base_domain: '{{ g_cloudflare_domain }}'
+  pre_tasks:
+    - name: Load deployment secrets
+      community.sops.load_vars:
+        file: '{{ playbook_dir }}/vars/vault.sops.yml'
+        return_method: vars-only
+      no_log: true
+      tags: [always]
   tasks:
     - name: Show all facts first
       ansible.builtin.debug:

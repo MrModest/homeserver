@@ -1,14 +1,19 @@
 ---
 - name: Configure Pi
   hosts: pi4b
-  vars_files:
-    - vars/vault.yml
   vars:
     p_user:
       user: 'pihole'
       group: 'pihole'
 
     p_timezone: '{{ g_timezone }}'
+  pre_tasks:
+    - name: Load deployment secrets
+      community.sops.load_vars:
+        file: '{{ playbook_dir }}/vars/vault.sops.yml'
+        return_method: vars-only
+      no_log: true
+      tags: [always]
   tasks:
     - name: Set timezone
       become: true

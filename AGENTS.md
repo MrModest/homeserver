@@ -53,7 +53,7 @@ ansible-galaxy install -r requirements.yml
 Variables follow a strict naming convention:
 
 - **`g_*` (Global)**: Defined in `group_vars/all.yml`. Infrastructure-wide settings like pools, users, IPs, timezone.
-- **`v_*` (Vault)**: Defined in `vars/vault.yml`. Encrypted secrets (passwords, API tokens). Uses `.vault_pass` file.
+- **`v_*` (Vault)**: Defined in `vars/vault.sops.yml`. SOPS encrypts the values with age.
 - **`p_*` (Playbook)**: Defined in playbook `vars` section. Playbook-scoped runtime variables.
 - **`[role]_*` (Role)**: Defined in `roles/[role]/defaults/main.yml`. Role-specific input parameters.
 - **`t_*` (Task)**: Temporary variables used within tasks.
@@ -165,10 +165,8 @@ From `group_vars/all.yml`:
 
 ### Security
 
-- **Never commit `vars/vault.yml`** - contains encrypted secrets
-- **Never commit `inventory.yml`** - contains actual IP addresses
-- **Never commit `.vault_pass`** - vault password file
-- All secrets must use `v_*` variables from vault
+- Commit secrets only as encrypted `v_*` values in `vars/vault.sops.yml`.
+- Keep age private keys and `inventory.yml` outside version control.
 
 ### ZFS Datasets
 
@@ -189,7 +187,7 @@ Apps use dedicated ZFS datasets under `[pool]/apps-data/[app]` for:
 - **Editing roles**: Modify files in `roles/[role]/`
 - **Testing single app**: Use `ansible-playbook main.yml --tags [app_name]`
 - **Adding new app**: Create new `deploy_[app]` role following the pattern in existing deploy roles
-- **Secrets**: Use `ansible-vault edit vars/vault.yml` to modify encrypted variables
+- **Secrets**: Use `sops edit vars/vault.sops.yml` to modify encrypted variables.
 
 ### Docker Compose Management
 
@@ -208,7 +206,7 @@ The playbook uses `community.docker.docker_compose_v2` module, which:
 ## File Locations
 
 - Global config: `group_vars/all.yml`
-- Secrets: `vars/vault.yml` (encrypted)
+- Secrets: `vars/vault.sops.yml` (encrypted)
 - App configs: `vars/apps.yml`
 - Main playbook: `main.yml`
 - Pi playbook: `pi_main.yml`

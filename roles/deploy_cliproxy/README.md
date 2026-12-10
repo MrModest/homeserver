@@ -48,7 +48,7 @@ coding CLIs ─┼──> cli-proxy-api :8317 ──> ChatGPT / Codex (OAuth)
 | `cpa_open_webui_secret_key` | placeholder | Signs Open WebUI's JWTs |
 | `cpa_open_webui_enable_signup` | `true` | Leave open until the admin account exists, then set to `false` |
 
-The four secrets come from `v_cliproxy.*` in `vars/vault.yml`:
+The four secrets come from `v_cliproxy.*` in `vars/vault.sops.yml`:
 
 ```yaml
 v_cliproxy:

@@ -17,8 +17,8 @@ It joins `nginxnetwork` without publishing host ports. Caddy routes
 | `ngon_app_host` | `nogon.{{ p_base_domain }}` | Hostname for the HTTPS base URL |
 | `ngon_access_token` | Empty; required | Shared login and API token |
 
-Add a strong random `v_nogon.access_token` to `vars/vault.yml` using
-`ansible-vault edit vars/vault.yml`. The main playbook passes it to the role.
+Add a strong random `v_nogon.access_token` using `sops edit vars/vault.sops.yml`.
+The main playbook passes it to the role.
 The generated `.env` is readable only by the application user (`0600`).
 The web UI prompts for this token; configure the same token in the browser
 extension. Multiple-user and proxy authentication remain disabled.
