@@ -1,0 +1,48 @@
+---
+- name: Create the Pinchflat media dataset
+  community.general.zfs:
+    name: '{{ p_dirs.slow_data_ds }}/pinchflat'
+    state: present
+  become: true
+
+- name: Start Pinchflat and Kids TV
+  ansible.builtin.import_tasks: tasks/compose_up.yml
+  vars:
+    t_app_name: pinchflat
+    t_app_data_dirs:
+      - '{{ p_dirs.apps_data }}/pinchflat/config'
+      - '{{ p_dirs.apps_data }}/pinchflat/kids-tv/config'
+      - '{{ p_dirs.apps_data }}/pinchflat/kids-tv/cache'
+      - '{{ p_dirs.slow_data }}/pinchflat/downloads/shows'
+
+- name: Configure Pinchflat and Kids TV
+  when: ansible_check_mode is false
+  block:
+    - name: Find the Pinchflat and Kids TV container addresses
+      community.docker.docker_container_info:
+        name: '{{ item }}'
+      loop:
+        - pinchflat
+        - kids-tv
+      become: true
+      register: t_pinchflat_containers
+
+    - name: Configure the Pinchflat media profile
+      ansible.builtin.import_tasks: pinchflat_profile.yml
+      vars:
+        t_pinchflat_url: 'http://{{ t_pinchflat_containers.results[0].container.NetworkSettings.Networks.nginxnetwork.IPAddress }}:8945'
+
+    - name: Install the lifecycle script for the Про Миру и Гошу source
+      ansible.builtin.copy:
+        src: lifecycle
+        dest: '{{ p_dirs.apps_data }}/pinchflat/config/extras/user-scripts/lifecycle'
+        owner: '{{ p_apps_user.user }}'
+        group: '{{ p_apps_user.group }}'
+        mode: '0754'
+      become: true
+
+    - name: Configure the Kids TV library
+      ansible.builtin.import_tasks: jellyfin_api.yml
+      vars:
+        t_kids_tv_url: 'http://{{ t_pinchflat_containers.results[1].container.NetworkSettings.Networks.nginxnetwork.IPAddress }}:8096'
+

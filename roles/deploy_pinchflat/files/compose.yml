@@ -1,0 +1,33 @@
+services:
+  pinchflat:
+    image: ghcr.io/thebadfella/pinchflat-ngx:${PINCHFLAT_VERSION}
+    container_name: pinchflat
+    environment:
+      PUID: ${APP_USER}
+      PGID: ${APP_GROUP}
+      TZ: ${TIMEZONE}
+      BASIC_AUTH_USERNAME: admin
+      BASIC_AUTH_PASSWORD: ${PINCHFLAT_PASSWORD:?Pinchflat password is required}
+    volumes:
+      - '${APP_DATA_PATH}/config:/config'
+      - '${MEDIA_PATH}:/downloads'
+    restart: unless-stopped
+
+  kids-tv:
+    image: jellyfin/jellyfin:${JELLYFIN_VERSION}
+    container_name: kids-tv
+    user: '${APP_USER}:${APP_GROUP}'
+    environment:
+      JELLYFIN_DATA_DIR: /config
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_HOST}
+      TZ: ${TIMEZONE}
+    volumes:
+      - '${KIDS_TV_DATA_PATH}/config:/config'
+      - '${KIDS_TV_DATA_PATH}/cache:/cache'
+      - '${MEDIA_PATH}/shows:/shows:ro'
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: nginxnetwork

@@ -270,6 +270,17 @@
         - applications
         - jellyfin
 
+    - name: Deploy Pinchflat and Kids TV
+      ansible.builtin.import_role:
+        name: deploy_pinchflat
+      vars:
+        pinchflat_password: '{{ v_pinchflat.password }}'
+        pinchflat_jellyfin_username: '{{ v_pinchflat.jellyfin_username }}'
+        pinchflat_jellyfin_password: '{{ v_pinchflat.jellyfin_password }}'
+      tags:
+        - applications
+        - pinchflat
+
     - name: Deploy 'koillection'
       ansible.builtin.import_role:
         name: deploy_koillection

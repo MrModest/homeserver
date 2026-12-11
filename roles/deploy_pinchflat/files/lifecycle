@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+# Pinchflat lifecycle script for one channel: trims episode NFO plots to the
+# first synopsis paragraph and names its single season folder "All episodes".
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+CHANNEL_ID = 'UCDL9XukzFVU7rfOS6-m-EHQ'  # Про Миру и Гошу (@miragosha)
+# Shorter first paragraphs are title labels ("10я серия"); synopses run 80+ chars.
+MIN_SYNOPSIS_CHARS = 60
+PLOT = re.compile(r'(<plot>)(.*?)(</plot>)', re.S)
+# Jellyfin titles a season from season.nfo; Pinchflat never writes one.
+SEASON_FOLDER = 'Season 1'
+SEASON_NFO = '''<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<season>
+  <title>All episodes</title>
+  <seasonnumber>1</seasonnumber>
+</season>
+'''
+
+
+def trim_plot(plot):
+    paragraphs = []
+    for block in re.split(r'\n[ \t]*\n', plot):
+        lines = [line for line in block.strip().split('\n') if not re.search(r'https?://', line)]
+        text = '\n'.join(lines).strip()
+        if text:
+            paragraphs.append(text)
+    if not paragraphs:
+        return plot
+    return next((p for p in paragraphs if len(html.unescape(p)) >= MIN_SYNOPSIS_CHARS), paragraphs[0])
+
+
+def trim_file(path):
+    if not path or os.path.islink(path) or not os.path.isfile(path):
+        return False
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    try:
+        if ET.fromstring(text.encode()).tag != 'episodedetails':
+            return False
+    except ET.ParseError:
+        return False
+    plots = PLOT.findall(text)
+    if len(plots) != 1:
+        return False
+    new_plot = trim_plot(plots[0][1])
+    if new_plot == plots[0][1]:
+        return False
+    write_atomic(path, PLOT.sub(lambda m: m[1] + new_plot + m[3], text))
+    return True
+
+
+def ensure_season_nfo(episode_path):
+    folder = os.path.dirname(episode_path or '')
+    path = os.path.join(folder, 'season.nfo')
+    if os.path.basename(folder) != SEASON_FOLDER or os.path.islink(path):
+        return None
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8') as f:
+            if f.read() == SEASON_NFO:
+                return None
+    write_atomic(path, SEASON_NFO)
+    return path
+
+
+def write_atomic(path, text):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix='.lifecycle-', suffix='.nfo')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        if os.path.exists(path):
+            shutil.copymode(path, tmp)
+        else:
+            os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+
+
+def main(event, payload=None):
+    if event == 'media_downloaded':
+        item = json.loads(payload)
+        if (item.get('source') or {}).get('collection_id') != CHANNEL_ID:
+            return
+        if trim_file(item.get('nfo_filepath')):
+            print('trimmed', item['nfo_filepath'])
+        season_nfo = ensure_season_nfo(item.get('media_filepath'))
+        if season_nfo:
+            print('wrote', season_nfo)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:3])
