@@ -1,0 +1,8 @@
+---
+- name: Apply mail relay firewall
+  ansible.builtin.systemd:
+    name: mail-relay-firewall
+    state: restarted
+    daemon_reload: true
+  become: true
+  when: ansible_check_mode is false

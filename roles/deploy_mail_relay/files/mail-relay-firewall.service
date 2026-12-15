@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict mail-relay's published SMTP port to allowed hosts
+# Before Docker, so the port is never published without the filter.
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/mail-relay-firewall
+
+[Install]
+WantedBy=docker.service

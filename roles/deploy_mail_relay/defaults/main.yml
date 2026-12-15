@@ -2,3 +2,10 @@
 mlr_telegram_image: 'homeserver/mail-relay:telegram-html'
 mlr_telegram_bot_token: ''
 mlr_telegram_chat_id: ''
+
+# The SMTP port is also published on this LAN address, for hosts outside Docker.
+mlr_smtp_listen_address: '{{ g_ips.homelab }}'
+# Only these hosts may connect to the published port; DOCKER-USER drops the rest.
+mlr_smtp_allowed_sources:
+  - 192.168.178.115 # Proxmox host (hp-elitedesk)
+  - 192.168.178.117 # Proxmox Backup Server VM
