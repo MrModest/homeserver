@@ -133,6 +133,10 @@ g_services:
     hostname: 192.168.178.115
     port: 8006
     scheme: https
+  - slug: pbs
+    hostname: 192.168.178.117
+    port: 8007
+    scheme: https
   - slug: ha
     hostname: 192.168.178.60
     port: 8123
