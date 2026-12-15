@@ -6,7 +6,11 @@
   ansible.builtin.file:
     path: '{{ item }}'
     state: directory
-    mode: '{{ p_default_permissions.directory }}'
+    # Symbolic, because recurse applies this to files too: a numeric 0754 would
+    # make the config files 0754, the copy task below would set them back to
+    # 0644, and every run would report changed and restart the service.
+    # Gives directories 0754 and files 0644.
+    mode: 'u=rwX,g=rX,o=r'
     owner: '{{ p_apps_user.user }}'
     group: '{{ p_apps_user.group }}'
     recurse: true
@@ -24,3 +28,4 @@
     owner: '{{ p_apps_user.user }}'
     group: '{{ p_apps_user.group }}'
   become: true
+  notify: Restart Loki
