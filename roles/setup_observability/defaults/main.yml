@@ -45,7 +45,13 @@ obs_scrape_interval: 5s
 # refuses to start, and the default is 10s.
 obs_scrape_timeout: 5s
 
-# Targets that existed only in the hand-edited prometheus.yml on the server.
+# Extra targets for Alloy to scrape. Backrest existed only in the hand-edited
+# prometheus.yml on the server. The Proxmox host (hp-elitedesk) runs Debian's
+# prometheus-node-exporter, plus a ZFS space textfile collector
+# (zfs_dataset_*, zfs_pool_*). Its firewall accepts :9100 only from this
+# server's LAN IP.
 obs_extra_scrape_targets:
   - job: backrest
     address: 'backrest:9898'
+  - job: proxmox_node
+    address: '192.168.178.115:9100'
