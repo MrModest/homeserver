@@ -1,4 +1,10 @@
 ---
+- name: Create the OpenCloud media dataset
+  community.general.zfs:
+    name: '{{ p_dirs.slow_data_ds }}/opencloud'
+    state: present
+  become: true
+
 - name: Create directory for the app's data
   ansible.builtin.file:
     path: '{{ dir_path }}'

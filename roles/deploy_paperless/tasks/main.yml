@@ -1,4 +1,10 @@
 ---
+- name: Create the Paperless media dataset
+  community.general.zfs:
+    name: '{{ p_dirs.slow_data_ds }}/paperless'
+    state: present
+  become: true
+
 - name: Start 'paperless'
   ansible.builtin.import_tasks: tasks/compose_up.yml
   vars:
