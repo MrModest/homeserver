@@ -13,8 +13,9 @@ The image is built locally as `homeserver/mail-relay:telegram-html` from
 `KostyaEsmukov/smtp_to_telegram` commit
 `94c1c3831ac26485966a97a9f370ba85aaa9e5a5`, with the formatting extension in
 `files/formatter/`. The build runs the upstream tests and formatting tests.
-It joins only the existing `nginxnetwork`, publishes no host ports and has no
-Caddy route. Any container on that network can submit notifications. Outbound
+It joins the existing `nginxnetwork` and has no Caddy route. Any container on
+that network can submit notifications. Port 2525 is also published on the LAN
+address for the Proxmox host and PBS; see [Hosts outside Docker](#hosts-outside-docker). Outbound
 HTTPS to Telegram is required; no email account or DNS records are needed.
 
 Postfix was removed because email delivery is no longer wanted. Gmail rejected
@@ -114,3 +115,36 @@ and `notify@modestlab.dev` as recipient where a recipient is required.
 Backrest uses a Shoutrrr email hook; disable encryption and authentication there.
 Tududi is disabled and has not been changed. Grist's SMTP notifications are
 edition-dependent and were not changed.
+
+## Hosts outside Docker
+
+The relay also listens on `192.168.178.34:2525` (`mlr_smtp_listen_address`), for
+machines that cannot join `nginxnetwork`. The relay has no SMTP authentication,
+and the homeserver has no host firewall, so a Docker-published port would accept
+mail from any LAN or Tailscale client. The port is bound to the LAN address only,
+and the `mail-relay-firewall` systemd unit accepts it only from the hosts in
+`mlr_smtp_allowed_sources`:
+
+| Host | Address |
+| --- | --- |
+| Proxmox host (hp-elitedesk) | `192.168.178.115` |
+| Proxmox Backup Server VM | `192.168.178.117` |
+
+The unit runs `/usr/local/sbin/mail-relay-firewall` before `docker.service`, so
+Docker never publishes the port without the filter. The script fills a
+`MAIL-RELAY` chain with one `RETURN` rule per allowed source and a final `DROP`,
+then jumps to it from `DOCKER-USER`. Docker rewrites the destination of published
+ports before `DOCKER-USER`, so the jump matches the original address and port
+with `conntrack --ctdir ORIGINAL`. Replies and traffic between containers are not
+affected. Changing the allowed hosts reruns the script through the
+`Apply mail relay firewall` handler.
+
+Check the rules on the homeserver:
+
+```sh
+sudo iptables -S MAIL-RELAY
+sudo iptables -S DOCKER-USER
+```
+
+In Proxmox VE and PBS, add an SMTP notification target with server
+`192.168.178.34`, port `2525`, encryption off and no username or password.

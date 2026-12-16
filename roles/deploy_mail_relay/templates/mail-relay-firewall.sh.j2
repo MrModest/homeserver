@@ -1,0 +1,15 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# Lets only the allowed hosts reach mail-relay's published SMTP port.
+# Docker DNATs published ports before DOCKER-USER, so match the original
+# destination with conntrack. --ctdir ORIGINAL keeps the replies untouched.
+set -eu
+chain=MAIL-RELAY
+iptables -N "$chain" 2>/dev/null || iptables -F "$chain"
+{% for src in mlr_smtp_allowed_sources %}
+iptables -A "$chain" -s {{ src }} -j RETURN
+{% endfor %}
+iptables -A "$chain" -j DROP
+iptables -N DOCKER-USER 2>/dev/null || true
+set -- -p tcp -m conntrack --ctdir ORIGINAL --ctorigdst {{ mlr_smtp_listen_address }} --ctorigdstport 2525 -j "$chain"
+iptables -C DOCKER-USER "$@" 2>/dev/null || iptables -I DOCKER-USER "$@"

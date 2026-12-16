@@ -10,6 +10,9 @@ services:
       ST_TELEGRAM_CHAT_IDS: ${TELEGRAM_CHAT_ID:?Telegram chat ID required}
       ST_FORWARDED_ATTACHMENT_MAX_SIZE: 50m
       ST_FORWARDED_ATTACHMENT_RESPECT_ERRORS: 'true'
+    ports:
+      # Filtered to the hosts in mlr_smtp_allowed_sources by mail-relay-firewall.
+      - '${SMTP_LISTEN_ADDRESS:?LAN address required}:2525:2525'
     networks:
       - nginxnetwork
 

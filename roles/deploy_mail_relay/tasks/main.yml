@@ -25,6 +25,38 @@
     mode: '0644'
   become: true
 
+- name: Install mail relay firewall script
+  ansible.builtin.template:
+    src: mail-relay-firewall.sh.j2
+    dest: /usr/local/sbin/mail-relay-firewall
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+  notify: Apply mail relay firewall
+
+- name: Install mail relay firewall unit
+  ansible.builtin.copy:
+    src: mail-relay-firewall.service
+    dest: /etc/systemd/system/mail-relay-firewall.service
+    owner: root
+    group: root
+    mode: '0644'
+  become: true
+  notify: Apply mail relay firewall
+
+- name: Enable mail relay firewall
+  ansible.builtin.systemd:
+    name: mail-relay-firewall
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: ansible_check_mode is false
+
+- name: Apply mail relay firewall before publishing the port
+  ansible.builtin.meta: flush_handlers
+
 - name: Start 'mail-relay'
   ansible.builtin.import_tasks: tasks/compose_up.yml
   vars:
