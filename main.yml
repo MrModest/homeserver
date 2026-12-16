@@ -264,6 +264,8 @@
         name: deploy_pinchflat
       vars:
         pinchflat_password: '{{ v_pinchflat.password }}'
+        pinchflat_oidc_client_id: '{{ v_pinchflat.oidc_client_id }}'
+        pinchflat_oidc_client_secret: '{{ v_pinchflat.oidc_client_secret }}'
         pinchflat_jellyfin_username: '{{ v_pinchflat.jellyfin_username }}'
         pinchflat_jellyfin_password: '{{ v_pinchflat.jellyfin_password }}'
       tags:

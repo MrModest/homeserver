@@ -8,6 +8,11 @@ services:
       TZ: ${TIMEZONE}
       BASIC_AUTH_USERNAME: admin
       BASIC_AUTH_PASSWORD: ${PINCHFLAT_PASSWORD:?Pinchflat password is required}
+      OIDC_ISSUER: ${OIDC_ISSUER:?OIDC issuer is required}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC client ID is required}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC client secret is required}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:?OIDC redirect URI is required}
+      OIDC_PROVIDER_NAME: Authentik
     volumes:
       - '${APP_DATA_PATH}/config:/config'
       - '${MEDIA_PATH}:/downloads'
