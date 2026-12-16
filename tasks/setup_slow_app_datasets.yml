@@ -1,0 +1,42 @@
+---
+- name: Ensure the slow application data parent dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}'
+    t_zfs_path: '{{ p_dirs.slow_data }}'
+  tags: [immich, opencloud, paperless, pinchflat, tubearchivist]
+
+- name: Ensure the Immich storage dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}/immich'
+    t_zfs_path: '{{ p_dirs.slow_data }}/immich'
+  tags: [immich]
+
+- name: Ensure the OpenCloud storage dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}/opencloud'
+    t_zfs_path: '{{ p_dirs.slow_data }}/opencloud'
+  tags: [opencloud]
+
+- name: Ensure the Paperless storage dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}/paperless'
+    t_zfs_path: '{{ p_dirs.slow_data }}/paperless'
+  tags: [paperless]
+
+- name: Ensure the Pinchflat storage dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}/pinchflat'
+    t_zfs_path: '{{ p_dirs.slow_data }}/pinchflat'
+  tags: [pinchflat]
+
+- name: Ensure the TubeArchivist storage dataset
+  ansible.builtin.import_tasks: ensure_zfs_filesystem.yml
+  vars:
+    t_zfs_name: '{{ p_dirs.slow_data_ds }}/tubearchivist'
+    t_zfs_path: '{{ p_dirs.slow_data }}/tubearchivist'
+  tags: [tubearchivist]

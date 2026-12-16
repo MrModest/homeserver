@@ -1,10 +1,4 @@
 ---
-- name: Create the Pinchflat media dataset
-  community.general.zfs:
-    name: '{{ p_dirs.slow_data_ds }}/pinchflat'
-    state: present
-  become: true
-
 - name: Start Pinchflat and Kids TV
   ansible.builtin.import_tasks: tasks/compose_up.yml
   vars:

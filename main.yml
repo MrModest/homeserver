@@ -44,6 +44,14 @@
       tags:
         - server_init
 
+    - name: Provision slow application datasets
+      ansible.builtin.import_tasks: tasks/setup_slow_app_datasets.yml
+      tags:
+        - server_init
+        - zfs_pools
+        - applications
+        - slow_app_datasets
+
     - name: Deploy 'mail-relay'
       ansible.builtin.import_role:
         name: deploy_mail_relay
