@@ -1,0 +1,113 @@
+---
+- name: Wait for Kids TV to start
+  ansible.builtin.uri:
+    url: '{{ t_kids_tv_url }}/System/Info/Public'
+    use_proxy: false
+  register: t_kids_tv_info
+  until: t_kids_tv_info.status == 200
+  retries: 30
+  delay: 4
+
+- name: Initialize the Kids TV administrator
+  when: not t_kids_tv_info.json.StartupWizardCompleted
+  block:
+    - name: Load the first Jellyfin user
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Startup/FirstUser'
+        use_proxy: false
+
+    - name: Set the initial Jellyfin administrator credentials
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Startup/User'
+        use_proxy: false
+        method: POST
+        body_format: json
+        body:
+          Name: '{{ pinchflat_jellyfin_username }}'
+          Password: '{{ pinchflat_jellyfin_password }}'
+        status_code: [204, 403]
+      register: t_kids_tv_admin
+      changed_when: t_kids_tv_admin.status == 204
+      no_log: true
+
+- name: Sign in to the Kids TV API
+  ansible.builtin.uri:
+    url: '{{ t_kids_tv_url }}/Users/AuthenticateByName'
+    use_proxy: false
+    method: POST
+    headers:
+      Authorization: 'MediaBrowser Client="Ansible", Device="homeserver", DeviceId="pinchflat", Version="1.0"'
+    body_format: json
+    body:
+      Username: '{{ pinchflat_jellyfin_username }}'
+      Pw: '{{ pinchflat_jellyfin_password }}'
+  register: t_kids_tv_session
+  no_log: true
+
+- name: Configure the Kids TV library
+  vars:
+    t_kids_tv_headers:
+      Authorization: 'MediaBrowser Token="{{ t_kids_tv_session.json.AccessToken }}"'
+    t_kids_tv_youtube_libraries: >-
+      {{ t_kids_tv_libraries.json | selectattr('Name', 'equalto', 'YouTube') | list }}
+  module_defaults:
+    ansible.builtin.uri:
+      use_proxy: false
+      headers: '{{ t_kids_tv_headers }}'
+  block:
+    - name: Finish the Kids TV startup wizard
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Startup/Complete'
+        method: POST
+        status_code: 204
+      when: not t_kids_tv_info.json.StartupWizardCompleted
+      changed_when: true
+      no_log: true
+
+    - name: List Jellyfin libraries
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Library/VirtualFolders'
+      register: t_kids_tv_libraries
+      no_log: true
+
+    - name: Verify the YouTube library uses the expected location
+      ansible.builtin.assert:
+        that:
+          - t_kids_tv_youtube_libraries | length <= 1
+          - >-
+            t_kids_tv_youtube_libraries | length == 0
+            or t_kids_tv_youtube_libraries[0].Locations == ['/shows']
+        fail_msg: The existing Kids TV YouTube library has unexpected media paths.
+
+    - name: Create the YouTube Shows library for Pinchflat
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Library/VirtualFolders?name=YouTube&collectionType=tvshows&paths=/shows&refreshLibrary=true'
+        method: POST
+        body_format: json
+        body:
+          LibraryOptions:
+            EnableRealtimeMonitor: true
+            EnableEmbeddedTitles: false
+            SaveSubtitlesWithMedia: false
+            TypeOptions:
+              - Type: Series
+                MetadataFetchers: []
+                ImageFetchers: []
+              - Type: Season
+                MetadataFetchers: []
+                ImageFetchers: []
+              - Type: Episode
+                MetadataFetchers: []
+                ImageFetchers: []
+        status_code: 204
+      when: t_kids_tv_youtube_libraries | length == 0
+      changed_when: true
+      no_log: true
+
+  always:
+    - name: Sign out of the Kids TV API
+      ansible.builtin.uri:
+        url: '{{ t_kids_tv_url }}/Sessions/Logout'
+        method: POST
+        status_code: 204
+      no_log: true

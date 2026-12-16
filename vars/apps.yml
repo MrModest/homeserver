@@ -96,6 +96,13 @@ g_services:
     hostname: jellyfin
     port: 8096
     flush: true    # disable buffering — reduces proxy resource usage during streaming
+  - slug: pinchflat
+    hostname: pinchflat
+    port: 8945
+  - slug: kids-tv
+    hostname: kids-tv
+    port: 8096
+    flush: true
   - slug: rdt-client
     hostname: rdtclient
     port: 6500

@@ -1,0 +1,34 @@
+---
+- name: Set up the Kids TV Pinchflat media profile
+  module_defaults:
+    ansible.builtin.uri:
+      url: '{{ t_pinchflat_url }}/api/media_profiles'
+      url_username: admin
+      url_password: '{{ pinchflat_password }}'
+      force_basic_auth: true
+      follow_redirects: none
+      use_proxy: false
+  no_log: true
+  block:
+    - name: Wait for the Pinchflat management API and read existing profiles
+      ansible.builtin.uri:
+      register: t_pinchflat_profiles
+      until: t_pinchflat_profiles.status == 200
+      retries: 20
+      delay: 3
+
+    - name: Create the Kids TV profile with year-based seasons and local metadata
+      ansible.builtin.uri:
+        method: POST
+        body_format: json
+        body:
+          media_profile:
+            name: Kids TV
+            output_path_template: '{% raw %}/shows/{{ source_custom_name }}/{{ season_by_year__episode_by_date_and_index }} - {{ title }}.{{ ext }}{% endraw %}'
+            download_nfo: true
+            download_source_images: true
+            download_thumbnail: true
+            shorts_behaviour: exclude
+        status_code: 201
+      when: "'Kids TV' not in (t_pinchflat_profiles.json.data | map(attribute='name') | list)"
+      changed_when: true
