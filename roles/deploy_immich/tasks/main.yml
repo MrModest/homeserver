@@ -1,4 +1,16 @@
 ---
+- name: Provision Immich storage on the slow pool
+  tags: [slow_app_datasets]
+  block:
+    - name: Ensure the slow application data parent dataset
+      ansible.builtin.import_tasks: ../../setup_pools/tasks/slow_apps_data.yml
+
+    - name: Ensure the Immich storage dataset
+      ansible.builtin.import_tasks: ../../../tasks/ensure_zfs_filesystem.yml
+      vars:
+        t_zfs_name: '{{ p_dirs.slow_data_ds }}/immich'
+        t_zfs_path: '{{ p_dirs.slow_data }}/immich'
+
 - name: Start 'immich'
   ansible.builtin.import_tasks: tasks/compose_up.yml
   vars:

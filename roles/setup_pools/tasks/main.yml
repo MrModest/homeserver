@@ -31,6 +31,9 @@
   loop:
     - '{{ p_dirs.docker_root }}'
     - '{{ p_dirs.apps_data }}'
-    - '{{ p_dirs.slow_data }}'
     - '{{ p_dirs.backups_root }}'
   when: false
+
+- name: Provision the slow application data parent dataset
+  ansible.builtin.import_tasks: slow_apps_data.yml
+  tags: [slow_app_datasets]

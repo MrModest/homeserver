@@ -44,13 +44,12 @@
       tags:
         - server_init
 
-    - name: Provision slow application datasets
-      ansible.builtin.import_tasks: tasks/setup_slow_app_datasets.yml
+    - name: Set up TubeArchivist storage
+      ansible.builtin.import_role:
+        name: setup_tubearchivist_storage
       tags:
-        - server_init
-        - zfs_pools
         - applications
-        - slow_app_datasets
+        - tubearchivist
 
     - name: Deploy 'mail-relay'
       ansible.builtin.import_role:
