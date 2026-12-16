@@ -36,4 +36,3 @@
 
 - name: Provision the slow application data parent dataset
   ansible.builtin.import_tasks: slow_apps_data.yml
-  tags: [slow_app_datasets]

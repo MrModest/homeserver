@@ -44,13 +44,6 @@
       tags:
         - server_init
 
-    - name: Set up TubeArchivist storage
-      ansible.builtin.import_role:
-        name: setup_tubearchivist_storage
-      tags:
-        - applications
-        - tubearchivist
-
     - name: Deploy 'mail-relay'
       ansible.builtin.import_role:
         name: deploy_mail_relay
