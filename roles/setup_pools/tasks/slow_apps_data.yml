@@ -1,6 +1,0 @@
----
-- name: Ensure the slow application data parent dataset
-  ansible.builtin.import_tasks: ../../../tasks/ensure_zfs_filesystem.yml
-  vars:
-    t_zfs_name: '{{ p_dirs.slow_data_ds }}'
-    t_zfs_path: '{{ p_dirs.slow_data }}'

@@ -1,13 +1,9 @@
 ---
-- name: Ensure the slow application data parent dataset
-  ansible.builtin.import_tasks: ../../setup_pools/tasks/slow_apps_data.yml
-
-
-- name: Ensure the OpenCloud storage dataset
-  ansible.builtin.import_tasks: ../../../tasks/ensure_zfs_filesystem.yml
-  vars:
-    t_zfs_name: '{{ p_dirs.slow_data_ds }}/opencloud'
-    t_zfs_path: '{{ p_dirs.slow_data }}/opencloud'
+- name: Create the OpenCloud media dataset
+  community.general.zfs:
+    name: '{{ p_dirs.slow_data_ds }}/opencloud'
+    state: present
+  become: true
 
 - name: Create directory for the app's data
   ansible.builtin.file:
