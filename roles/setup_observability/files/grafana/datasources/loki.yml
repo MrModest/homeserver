@@ -7,5 +7,8 @@ datasources:
     type: loki
     access: proxy
     url: http://loki:3100
+    basicAuth: false
+    withCredentials: false
     isDefault: false
-    editable: true
+    editable: false
+    jsonData: {}

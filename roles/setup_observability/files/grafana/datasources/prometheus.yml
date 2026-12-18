@@ -7,7 +7,9 @@ datasources:
     type: prometheus
     access: proxy
     url: http://prometheus:9090
+    basicAuth: false
+    withCredentials: false
     isDefault: true
-    editable: true
+    editable: false
     jsonData:
       httpMethod: POST
