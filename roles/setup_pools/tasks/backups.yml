@@ -4,11 +4,8 @@
   vars:
     pls_backups_dataset: '{{ g_pools.slow.name }}/backups'
     pls_backup_folders:
-      - authentik-upgrades
       - backrest
-      - config-edits
       - db_dumps
-      - pi-hole
       - takeouts
     # The Node Exporter container runs as UID 65534.
     pls_node_exporter_uid: '65534'
@@ -71,7 +68,6 @@
         - { folder: '', account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
         - { folder: backrest, account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
         - { folder: db_dumps, account: '{{ p_apps_user }}', mode: '0755' }
-        - { folder: pi-hole, account: '{{ p_apps_user }}', mode: '0755' }
         - { folder: takeouts, account: '{{ p_ssh_user }}', mode: '0755' }
       loop_control:
         label: '{{ item.folder | default("backups", true) }}'
