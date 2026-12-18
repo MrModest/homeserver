@@ -51,10 +51,7 @@ services:
       GF_UNIFIED_STORAGE_MIGRATION_PARQUET_BUFFER: 'true'
     volumes:
       - '${APP_DATA}/grafana/data:/var/lib/grafana'
-      - '${APP_DATA}/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro'
-      - '${APP_DATA}/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro'
       - '${APP_DATA}/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro'
-      - '${APP_DATA}/grafana/provisioning/dashboard-files:/etc/grafana/provisioning/dashboard-files:ro'
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
       interval: 30s

@@ -17,8 +17,8 @@
 - name: Configure SMART collection
   ansible.builtin.import_tasks: smart.yml
 
-- name: Configure Grafana storage monitoring
-  ansible.builtin.import_tasks: grafana_storage.yml
+- name: Preconfigure the Grafana datasource
+  ansible.builtin.import_tasks: preconfig_grafana.yml
 
 - name: Start 'Grafana + Prometheus + Loki + Alloy + cAdvisor'
   ansible.builtin.import_tasks: tasks/compose_up.yml
