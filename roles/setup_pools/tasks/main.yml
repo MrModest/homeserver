@@ -1,7 +1,9 @@
 ---
-- name: Install ZFS
+- name: Install ZFS and ACL tools
   ansible.builtin.apt:
-    name: zfsutils-linux
+    name:
+      - zfsutils-linux
+      - acl
     state: present
   become: true
   register: result
@@ -23,6 +25,9 @@
   become: true
   changed_when: false
 
+- name: Provision backup datasets
+  ansible.builtin.import_tasks: backups.yml
+
 - name: Create datasets
   community.general.zfs:
     name: '{{ item }}'
@@ -32,5 +37,4 @@
     - '{{ p_dirs.docker_root }}'
     - '{{ p_dirs.apps_data }}'
     - '{{ p_dirs.slow_data }}'
-    - '{{ p_dirs.backups_root }}'
   when: false

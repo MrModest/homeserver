@@ -7,6 +7,69 @@
     state: present
   become: true
 
+- name: Provision Backrest repository storage
+  become: true
+  vars:
+    bkrs_backups_parent: '{{ g_pools.slow.name }}/backups'
+    bkrs_repository_dataset: '{{ bkrs_backups_parent }}/backrest'
+    bkrs_repository_path: '{{ p_dirs.backups_root }}/backrest'
+  block:
+    - name: Check that the Backrest repository dataset can be provisioned safely
+      ansible.builtin.shell: |
+        set -eu
+        if [ "$(findmnt -rn -M "$(dirname "$BACKUP_PATH")" -o SOURCE)" != "$BACKUP_PARENT" ]; then
+          echo "Provision $BACKUP_PARENT before deploying Backrest" >&2
+          exit 1
+        fi
+        if [ -L "$BACKUP_PATH" ] || { [ -e "$BACKUP_PATH" ] && [ ! -d "$BACKUP_PATH" ]; }; then
+          echo "Expected a real directory at $BACKUP_PATH" >&2
+          exit 1
+        fi
+        mounted=$(findmnt -rn -M "$BACKUP_PATH" -o SOURCE) || [ "$?" -eq 1 ]
+        if [ "$mounted" = "$BACKUP_DATASET" ]; then
+          exit 0
+        fi
+        if [ -n "$mounted" ] || zfs list -H -o name "$BACKUP_DATASET" >/dev/null 2>&1; then
+          echo "Expected $BACKUP_DATASET to be mounted at $BACKUP_PATH" >&2
+          exit 1
+        fi
+        if [ -d "$BACKUP_PATH" ]; then
+          entry=$(find "$BACKUP_PATH" -mindepth 1 -maxdepth 1 -print -quit)
+          if [ -n "$entry" ]; then
+            echo "Migrate the existing data at $BACKUP_PATH before provisioning $BACKUP_DATASET" >&2
+            exit 1
+          fi
+        fi
+      environment:
+        BACKUP_PATH: '{{ bkrs_repository_path }}'
+        BACKUP_DATASET: '{{ bkrs_repository_dataset }}'
+        BACKUP_PARENT: '{{ bkrs_backups_parent }}'
+      changed_when: false
+      check_mode: false
+
+    - name: Create the Backrest repository dataset
+      community.general.zfs:
+        name: '{{ bkrs_repository_dataset }}'
+        state: present
+      register: bkrs_repository
+
+    - name: Set Backrest repository directory permissions
+      ansible.builtin.file:
+        path: '{{ bkrs_repository_path }}'
+        state: directory
+        owner: '{{ p_apps_user.user }}'
+        group: '{{ p_apps_user.group }}'
+        mode: '{{ p_default_permissions.directory }}'
+
+    - name: Keep Backrest repository contents inaccessible to Node Exporter
+      ansible.posix.acl:
+        path: '{{ bkrs_repository_path }}'
+        entity: '65534'
+        etype: user
+        permissions: '---'
+        state: present
+      when: not ansible_check_mode or not bkrs_repository.changed
+
 - name: Create the backrest config directories
   ansible.builtin.file:
     path: '{{ item }}'
