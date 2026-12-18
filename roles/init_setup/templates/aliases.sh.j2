@@ -169,27 +169,38 @@ if [ -n "$BASH_VERSION" ]; then
   complete -F _complete_paths_as_root sll stree sbat
 fi
 
-function d-db-dump() {
+function d-db-dump() (
+  set -o pipefail
   local dumps_root='{{ p_dirs.backups_root }}/db_dumps'
-
   local app_name=$1
   local container_name=$2
-  local timestamp=$(date +%Y-%m-%d_%H-%M-%S)
-  local yesterday=$(date --date="yesterday" -u +"%Y-%m-%d")
-  local dump_path="$dumps_root/$app_name/dump-$container_name-$timestamp.sql.gz"
+  local dump_dir="$dumps_root/$app_name"
+  local timestamp yesterday temp_path
 
-  sudo mkdir -p $dumps_root/$app_name
-  sudo chown -R {{ p_apps_user.user }}:{{ p_apps_user.group }} $dumps_root/$app_name
+  timestamp=$(date +%Y-%m-%d_%H-%M-%S) || return
+  yesterday=$(date --date="yesterday" -u +"%Y-%m-%d") || return
+  local dump_path="$dump_dir/dump-$container_name-$timestamp.sql.gz"
 
-  echo "Running 'pg_dumpall -c -U postgres' for $2 of $1 at $timestamp"
+  sudo mkdir -p -- "$dump_dir" || return
+  sudo chown {{ p_apps_user.user }}:{{ p_apps_user.group }} -- "$dump_dir" || return
+  temp_path=$(mktemp -- "$dump_dir/.dump-XXXXXXXX") || return
+  trap 'rm -f -- "$temp_path"' EXIT
 
-  docker exec -t $container_name pg_dumpall -c -U postgres | gzip > "$dump_path"\
-   && echo "Database dump saved to $dump_path"\
-   && echo "Removing dumps from $yesterday"\
-   && sudo find "$dumps_root/$app_name" -maxdepth 1 -name "dump-$container_name-${yesterday}_*" -print -delete
+  echo "Running pg_dumpall for $container_name of $app_name at $timestamp"
+  if ! docker exec "$container_name" sh -c 'exec pg_dumpall -w -c -U "${POSTGRES_USER:-postgres}"' | gzip > "$temp_path"; then
+    echo "Database dump failed for $container_name" >&2
+    return 1
+  fi
 
-  sudo chown -R {{ p_apps_user.user }}:{{ p_apps_user.group }} $dumps_root/$app_name
-}
+  chmod 0640 -- "$temp_path" || return
+  sudo chown {{ p_apps_user.user }}:{{ p_apps_user.group }} -- "$temp_path" || return
+  mv -T -- "$temp_path" "$dump_path" || return
+  trap - EXIT
+
+  echo "Database dump saved to $dump_path"
+  echo "Removing dumps from $yesterday"
+  sudo find "$dump_dir" -maxdepth 1 -name "dump-$container_name-${yesterday}_*" -print -delete
+)
 
 function docker-compose-all() {
   local compose_files_path="{{ p_dirs.compose_files }}/*/compose.yml"
