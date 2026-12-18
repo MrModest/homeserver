@@ -12,6 +12,7 @@ services:
     restart: 'unless-stopped'
     volumes:
       - ${DATA_PATH}/data:/data
+      - ${APP_DATA_PATH}/server-cache:/cache
       - ${DATA_PATH}/external:/usr/src/app/external # https://immich.app/docs/guides/external-library/
       - /etc/localtime:/etc/localtime:ro
     env_file:
