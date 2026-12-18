@@ -4,7 +4,6 @@
   vars:
     pls_backups_dataset: '{{ g_pools.slow.name }}/backups'
     pls_backup_folders:
-      - backrest
       - db_dumps
       - takeouts
     # The Node Exporter container runs as UID 65534.
@@ -66,7 +65,6 @@
         mode: '{{ item.mode }}'
       loop:
         - { folder: '', account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
-        - { folder: backrest, account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
         - { folder: db_dumps, account: '{{ p_apps_user }}', mode: '0755' }
         - { folder: takeouts, account: '{{ p_ssh_user }}', mode: '0755' }
       loop_control:
