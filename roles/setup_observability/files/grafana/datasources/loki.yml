@@ -1,0 +1,14 @@
+---
+apiVersion: 1
+datasources:
+  - name: Loki
+    uid: bf5ea1d9-8f8b-4c79-ba8c-0e92e24604bd
+    orgId: 1
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    basicAuth: false
+    withCredentials: false
+    isDefault: false
+    editable: false
+    jsonData: {}

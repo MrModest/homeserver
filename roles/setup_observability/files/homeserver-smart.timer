@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect SMART and ZFS health every five minutes
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=5min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

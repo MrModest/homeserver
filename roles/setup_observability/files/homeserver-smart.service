@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect SMART and ZFS health metrics
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/collect-homeserver-smart
+StateDirectory=homeserver-smart
+TimeoutStartSec=3min
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true

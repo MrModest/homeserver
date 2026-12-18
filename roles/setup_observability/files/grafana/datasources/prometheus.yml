@@ -1,0 +1,15 @@
+---
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: e685c639-df0a-4d8b-86d0-404ed6dd6e6d
+    orgId: 1
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    basicAuth: false
+    withCredentials: false
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST

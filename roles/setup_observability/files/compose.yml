@@ -51,6 +51,7 @@ services:
       GF_UNIFIED_STORAGE_MIGRATION_PARQUET_BUFFER: 'true'
     volumes:
       - '${APP_DATA}/grafana/data:/var/lib/grafana'
+      - '${APP_DATA}/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro'
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
       interval: 30s
@@ -141,6 +142,7 @@ services:
     command:
       - '--path.rootfs=/host'
       - '--path.udev.data=/host/run/udev/data' # https://github.com/prometheus/node_exporter/issues/2692#issuecomment-2015812571
+      - '--collector.textfile.directory=/host/var/lib/homeserver-smart'
     network_mode: host
     pid: host
     restart: unless-stopped

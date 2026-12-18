@@ -1,0 +1,22 @@
+---
+- name: Create the Grafana datasource provisioning directory
+  ansible.builtin.file:
+    path: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/datasources'
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+
+- name: Install Grafana datasource configurations
+  ansible.builtin.copy:
+    src: 'grafana/datasources/{{ item }}'
+    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/datasources/{{ item }}'
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - prometheus.yml
+    - loki.yml
+  become: true
+  notify: Restart Grafana
