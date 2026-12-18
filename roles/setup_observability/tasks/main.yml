@@ -17,7 +17,7 @@
 - name: Configure SMART collection
   ansible.builtin.import_tasks: smart.yml
 
-- name: Preconfigure the Grafana datasource
+- name: Preconfigure Grafana datasources
   ansible.builtin.import_tasks: preconfig_grafana.yml
 
 - name: Start 'Grafana + Prometheus + Loki + Alloy + cAdvisor'

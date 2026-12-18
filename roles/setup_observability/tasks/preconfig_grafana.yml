@@ -8,12 +8,15 @@
     mode: '0755'
   become: true
 
-- name: Install the Grafana Prometheus datasource configuration
+- name: Install Grafana datasource configurations
   ansible.builtin.copy:
-    src: grafana/datasources/prometheus.yml
-    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/datasources/prometheus.yml'
+    src: 'grafana/datasources/{{ item }}'
+    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/datasources/{{ item }}'
     owner: root
     group: root
     mode: '0644'
+  loop:
+    - prometheus.yml
+    - loki.yml
   become: true
   notify: Restart Grafana
