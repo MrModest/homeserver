@@ -1,0 +1,97 @@
+---
+- name: Set up the backup dataset tree
+  become: true
+  vars:
+    pls_backups_dataset: '{{ g_pools.slow.name }}/backups'
+    pls_backup_folders:
+      - authentik-upgrades
+      - backrest
+      - config-edits
+      - db_dumps
+      - pi-hole
+      - takeouts
+    # The Node Exporter container runs as UID 65534.
+    pls_node_exporter_uid: '65534'
+  block:
+    - name: Check that the backup datasets can be provisioned safely
+      ansible.builtin.shell: |
+        set -eu
+        if [ -L "$BACKUP_PATH" ] || { [ -e "$BACKUP_PATH" ] && [ ! -d "$BACKUP_PATH" ]; }; then
+          echo "Expected a real directory at $BACKUP_PATH" >&2
+          exit 1
+        fi
+        mounted=$(findmnt -rn -M "$BACKUP_PATH" -o SOURCE) || [ "$?" -eq 1 ]
+        if [ "$mounted" = "$BACKUP_DATASET" ]; then
+          exit 0
+        fi
+        if [ -n "$mounted" ] || zfs list -H -o name "$BACKUP_DATASET" >/dev/null 2>&1; then
+          echo "Expected $BACKUP_DATASET to be mounted at $BACKUP_PATH" >&2
+          exit 1
+        fi
+        if [ -d "$BACKUP_PATH" ]; then
+          entry=$(find "$BACKUP_PATH" -mindepth 1 -maxdepth 1 -print -quit)
+          if [ -n "$entry" ]; then
+            echo "Migrate the existing data at $BACKUP_PATH before provisioning $BACKUP_DATASET" >&2
+            exit 1
+          fi
+        fi
+      environment:
+        BACKUP_PATH: '{{ (p_dirs.backups_root ~ "/" ~ item).rstrip("/") }}'
+        BACKUP_DATASET: '{{ (pls_backups_dataset ~ "/" ~ item).rstrip("/") }}'
+      loop: '{{ [""] + pls_backup_folders }}'
+      loop_control:
+        label: '{{ item | default("backups", true) }}'
+      changed_when: false
+      check_mode: false
+
+    - name: Create the backup parent dataset
+      community.general.zfs:
+        name: '{{ pls_backups_dataset }}'
+        state: present
+        extra_zfs_properties:
+          mountpoint: '{{ p_dirs.backups_root }}'
+          acltype: posix
+      register: pls_backup_parent
+
+    - name: Create a dataset for each backup folder
+      community.general.zfs:
+        name: '{{ pls_backups_dataset }}/{{ item }}'
+        state: present
+      loop: '{{ pls_backup_folders }}'
+      register: pls_backup_children
+
+    - name: Apply ownership and modes to backup paths used by service accounts
+      ansible.builtin.file:
+        path: '{{ (p_dirs.backups_root ~ "/" ~ item.folder).rstrip("/") }}'
+        state: directory
+        owner: '{{ item.account.user }}'
+        group: '{{ item.account.group }}'
+        mode: '{{ item.mode }}'
+      loop:
+        - { folder: '', account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
+        - { folder: backrest, account: '{{ p_apps_user }}', mode: '{{ p_default_permissions.directory }}' }
+        - { folder: db_dumps, account: '{{ p_apps_user }}', mode: '0755' }
+        - { folder: pi-hole, account: '{{ p_apps_user }}', mode: '0755' }
+        - { folder: takeouts, account: '{{ p_ssh_user }}', mode: '0755' }
+      loop_control:
+        label: '{{ item.folder | default("backups", true) }}'
+
+    - name: Allow Node Exporter to measure backup mounts without reading backup contents
+      when: not ansible_check_mode or not (pls_backup_parent.changed or pls_backup_children.changed)
+      block:
+        - name: Deny Node Exporter access to backup contents
+          ansible.posix.acl:
+            path: '{{ p_dirs.backups_root }}/{{ item }}'
+            entity: '{{ pls_node_exporter_uid }}'
+            etype: user
+            permissions: '---'
+            state: present
+          loop: '{{ pls_backup_folders }}'
+
+        - name: Allow Node Exporter to traverse the backup parent
+          ansible.posix.acl:
+            path: '{{ p_dirs.backups_root }}'
+            entity: '{{ pls_node_exporter_uid }}'
+            etype: user
+            permissions: '--x'
+            state: present
