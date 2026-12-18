@@ -1,0 +1,49 @@
+---
+- name: Schedule weekly short SMART self-tests at 03:00 on Wednesdays
+  ansible.builtin.lineinfile:
+    path: /etc/smartd.conf
+    regexp: '^\s*DEVICESCAN\b'
+    line: 'DEVICESCAN -d removable -n standby -m root -M exec /usr/share/smartmontools/smartd-runner -s S/../../3/03'
+    validate: '/usr/sbin/smartd -q showtests -c %s'
+  register: t_smart_schedule
+  become: true
+
+- name: Enable the SMART monitoring daemon
+  ansible.builtin.systemd_service:
+    name: smartmontools.service
+    enabled: true
+    state: "{{ 'restarted' if t_smart_schedule is changed else 'started' }}"
+  become: true
+  when: not ansible_check_mode
+
+- name: Install SMART collection script
+  ansible.builtin.copy:
+    src: collect-smart.py
+    dest: /usr/local/sbin/collect-homeserver-smart
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+
+- name: Install SMART collection units
+  ansible.builtin.copy:
+    src: '{{ item }}'
+    dest: '/etc/systemd/system/{{ item }}'
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - homeserver-smart.service
+    - homeserver-smart.timer
+  register: t_smart_units
+  become: true
+
+- name: Enable the SMART collection timer
+  ansible.builtin.systemd_service:
+    name: homeserver-smart.timer
+    enabled: true
+    daemon_reload: '{{ t_smart_units is changed }}'
+    state: "{{ 'restarted' if t_smart_units is changed else 'started' }}"
+  become: true
+  # In check mode, newly copied units do not exist on disk yet.
+  when: not ansible_check_mode

@@ -1,0 +1,46 @@
+---
+- name: Create Grafana provisioning directories
+  ansible.builtin.file:
+    path: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/{{ item }}'
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - alerting
+    - dashboards
+    - datasources
+    - dashboard-files
+  become: true
+
+- name: Install Grafana storage provisioning configuration
+  ansible.builtin.copy:
+    src: 'grafana/{{ item }}'
+    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/{{ item }}'
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - dashboards/storage.yml
+    - datasources/prometheus.yml
+  become: true
+  notify: Restart Grafana
+
+- name: Install SMART and ZFS alert rules
+  ansible.builtin.template:
+    src: grafana-storage-alerts.yml.j2
+    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/alerting/storage-health.yml'
+    owner: root
+    group: root
+    mode: '0644'
+  become: true
+  notify: Restart Grafana
+
+- name: Publish the Space Usage dashboard source
+  ansible.builtin.copy:
+    src: grafana/dashboard-files/space-usage.json
+    dest: '{{ p_dirs.apps_data }}/observability/grafana/provisioning/dashboard-files/space-usage.json'
+    owner: root
+    group: root
+    mode: '0644'
+  become: true

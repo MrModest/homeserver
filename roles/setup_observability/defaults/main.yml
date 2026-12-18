@@ -45,6 +45,9 @@ obs_scrape_interval: 5s
 # refuses to start, and the default is 10s.
 obs_scrape_timeout: 5s
 
+# Existing Grafana contact point backed by the homeserver SMTP relay.
+obs_storage_alert_receiver: Homeserver email
+
 # Extra targets for Alloy to scrape. Backrest existed only in the hand-edited
 # prometheus.yml on the server. The Proxmox host (hp-elitedesk) runs Debian's
 # prometheus-node-exporter, plus a ZFS space textfile collector
