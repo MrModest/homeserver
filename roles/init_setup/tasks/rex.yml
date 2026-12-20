@@ -1,0 +1,49 @@
+---
+- name: Install the Superlogical Rex APT signing key
+  ansible.builtin.get_url:
+    url: https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg
+    dest: /usr/share/keyrings/rex-archive-keyring.gpg
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure the Superlogical Rex APT repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/rex.sources
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Types: deb
+      URIs: https://pkgs.superlogical.com/rex/apt
+      Suites: stable
+      Components: main
+      Signed-By: /usr/share/keyrings/rex-archive-keyring.gpg
+  register: t_rex_repository
+
+- name: Prefer Superlogical's Rex package over Ubuntu's Perl automation tool
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rex
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Package: rex
+      Pin: origin pkgs.superlogical.com
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+
+- name: Install Rex
+  ansible.builtin.apt:
+    name: rex
+    state: present
+    update_cache: '{{ t_rex_repository.changed }}'
+
+- name: Enable the Rex service
+  ansible.builtin.systemd_service:
+    name: rex.service
+    enabled: true
+    state: started

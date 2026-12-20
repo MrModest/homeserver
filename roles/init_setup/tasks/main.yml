@@ -26,6 +26,12 @@
     state: present
   become: true
 
+- name: Install Rex
+  ansible.builtin.import_tasks: rex.yml
+  become: true
+  tags:
+    - rex
+
 - name: Install Node.js & Cronicle
   ansible.builtin.import_tasks: cronicle.yml
   become: true

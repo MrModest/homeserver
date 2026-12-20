@@ -18,7 +18,6 @@
           - '{"name":"SilverBullet","icon":"di:silverbullet.png","url":"https://silverbullet.modestlab.dev","container":"silverbullet"}'
           - '{"name":"OpenCloud","icon":"di:open-cloud-dark","url":"https://opencloud.modestlab.dev","container":"opencloud"}'
           - '{"name":"Planka","icon":"di:planka","url":"https://planka.modestlab.dev","container":"planka"}'
-          - '{"name":"Stirling PDF","icon":"di:stirling-pdf","url":"https://stirling_pdf.modestlab.dev","container":"stirling_pdf"}'
           - '{"name":"n8n","icon":"di:n8n","url":"https://n8n.modestlab.dev","container":"n8n-server"}'
           - '{"name":"Ghostfolio","icon":"di:ghostfolio","url":"https://ghostfolio.modestlab.dev","container":"ghostfolio-server"}'
           - '{"name":"Mealie","icon":"di:mealie","url":"https://mealie.modestlab.dev","container":"mealie"}'
@@ -54,7 +53,6 @@
       allow-potentially-dangerous-html: true
       parameters:
         app:
-          - '{"name":"Portainer","icon":"di:portainer","url":"https://portainer.modestlab.dev","container":"portainer"}'
           - '{"name":"Grafana","icon":"di:grafana","url":"https://grafana.modestlab.dev","container":"grafana"}'
           - '{"name":"Pi-Hole","icon":"di:pi-hole","url":"https://pihole.modestlab.dev/admin/login","check":"http://192.168.178.55/api/info/login"}'
           - '{"name":"Backrest","icon":"di:backrest-light","url":"https://backrest.modestlab.dev","container":"backrest"}'
