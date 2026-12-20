@@ -91,7 +91,6 @@ metadata and sends everything to Telegram.
 | Mealie | `SMTP_AUTH_STRATEGY=NONE` | Empty user/password |
 | Planka | `SMTP_SECURE=false` | Empty user/password |
 | OpenCloud | `NOTIFICATIONS_SMTP_ENCRYPTION=none` | `NOTIFICATIONS_SMTP_AUTHENTICATION=none`, empty credentials |
-| Linkwarden | `EMAIL_SERVER=smtp://mail-relay:2525/?ignoreTLS=true` | No URL credentials |
 
 Planka does not expose a separate STARTTLS-disable setting in this version.
 With implicit TLS off, its mail client stays in plaintext because
@@ -102,8 +101,7 @@ need an SMTP credential configured in n8n.
 
 Public email links use the apps' HTTPS domains from `g_services`. n8n sets
 `N8N_EDITOR_BASE_URL` and `WEBHOOK_URL` on server and worker; Grafana sets
-`GF_SERVER_ROOT_URL`. Linkwarden sets `BASE_URL` to its public origin and
-`NEXTAUTH_URL` to that origin plus `/api/v1/auth`, as required by v2.12.2.
+`GF_SERVER_ROOT_URL`.
 
 Paperless uses `paperless-app` as its internal hostname so Python sends a valid
 SMTP EHLO name; its `paperless_app` container name and proxy address are unchanged.

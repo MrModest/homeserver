@@ -143,9 +143,9 @@ All containers use json-file logging driver for Loki integration.
 
 ### Reverse Proxy & DNS
 
-- **Nginx Proxy Manager**: Reverse proxy with automatic HTTPS via Let's Encrypt
+- **Caddy**: Reverse proxy with automatic HTTPS using DNS challenges for Cloudflare and DuckDNS
 - **DuckDNS**: Dynamic DNS integration (domain in `g_duckdns_domain`)
-- Apps exposed via subdomains: `[app].mrmodest.duckdns.org`
+- Caddy routes app subdomains on both domains using `vars/apps.yml`.
 - Local DNS: Pi-hole (deployed on separate Pi4)
 
 ### Network Architecture

@@ -1,7 +1,0 @@
----
-- name: Start 'portainer'
-  ansible.builtin.import_tasks: tasks/compose_up.yml
-  vars:
-    t_app_name: 'portainer'
-    t_app_data_dirs:
-      - '{{ p_dirs.apps_data }}/portainer/data'

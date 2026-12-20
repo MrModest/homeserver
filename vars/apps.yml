@@ -20,9 +20,6 @@ g_services:
   - slug: cadvisor
     hostname: cadvisor
     port: 8080
-  - slug: portainer
-    hostname: portainer
-    port: 9000
   - slug: homepage
     hostname: homepage
     port: 3000
@@ -35,17 +32,11 @@ g_services:
   - slug: grist
     hostname: grist_app
     port: 8484
-  - slug: pgadmin
-    hostname: pgadmin
-    port: 80
   - slug: pihole
     hostname: 192.168.178.55
     port: 80
   - slug: hoarder
     hostname: hoarder_app
-    port: 3000
-  - slug: linkwarden
-    hostname: linkwarden
     port: 3000
   - slug: forgejo
     hostname: forgejo
@@ -71,9 +62,6 @@ g_services:
   - slug: glance
     hostname: glance
     port: 8080
-  - slug: stirling_pdf
-    hostname: stirling_pdf
-    port: 8080
   - slug: planka
     hostname: planka
     port: 1337
@@ -86,9 +74,6 @@ g_services:
   - slug: collabora
     hostname: collabora
     port: 9980
-  - slug: plan-the-trip
-    hostname: plan-the-trip
-    port: 3000
   - slug: authentik
     hostname: authentik-server
     port: 9000

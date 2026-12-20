@@ -1,4 +1,48 @@
 services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:${SEERR_VERSION}
+    init: true
+    container_name: 'seerr'
+    hostname: 'seerr'
+    user: '${APP_USER}:${APP_GROUP}'
+    command: ['/bin/sh', '-c', 'umask "$$UMASK"; exec npm start']
+    environment:
+      - HOME=/app/config
+      - LOG_LEVEL=info
+      - TZ=${TIMEZONE}
+      - PORT=5055
+      - UMASK=002
+    volumes:
+      - ${APP_DATA_PATH}/seerr:/app/config
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:5055/api/v1/settings/public']
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+  radarr:
+    image: lscr.io/linuxserver/radarr:${RADARR_VERSION}
+    container_name: 'radarr'
+    hostname: 'radarr'
+    user: '${APP_USER}:${APP_GROUP}'
+    environment:
+      - PUID=${APP_USER}
+      - PGID=${APP_GROUP}
+      - TZ=${TIMEZONE}
+      - UMASK=002
+    env_file:
+      - .env
+    volumes:
+      - ${APP_DATA_PATH}/radarr/config:/config
+      - ${MEDIA_PATH}:/media
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:7878/ping']
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
   seanime:
     image: umagistr/seanime:${SEANIME_VERSION}
     container_name: 'seanime'

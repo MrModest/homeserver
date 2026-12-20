@@ -82,15 +82,6 @@
         - applications
         - observability
 
-    - name: Deploy 'portainer'
-      ansible.builtin.import_role:
-        name: deploy_portainer
-      vars:
-        prt_app_host: 'portainer.{{ p_base_domain }}'
-      tags:
-        - applications
-        - portainer
-
     - name: Deploy 'immich'
       ansible.builtin.import_role:
         name: deploy_immich
@@ -218,13 +209,6 @@
       tags:
         - applications
         - glance
-
-    - name: Deploy 'stirling_pdf'
-      ansible.builtin.import_role:
-        name: deploy_stirling_pdf
-      tags:
-        - applications
-        - stirling_pdf
 
     - name: Deploy 'planka'
       ansible.builtin.import_role:

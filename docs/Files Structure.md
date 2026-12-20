@@ -4,22 +4,18 @@
 │   ├── apps-data <-- apps' volumes
 │   │   ├── homepage
 │   │   ├── immich
-│   │   ├── nginx
-│   │   ├── observability
-│   │   │   ├── grafana
-│   │   │   ├── loki
-│   │   │   ├── prometheus
-│   │   │   └── promtail
-│   │   └── portainer
+│   │   └── observability
+│   │       ├── grafana
+│   │       ├── loki
+│   │       ├── alloy
+│   │       └── prometheus
 │   └── docker
 │       └── compose-files
 │           ├── homepage
 │           │   ├── compose.yml
 │           │   └── .env
 │           ├── immich
-│           ├── nginx
-│           ├── observability
-│           └── portainer
+│           └── observability
 └── slow <-- HDD pool
     ├── apps-data <-- same as '/fast/apps-data', but in HDD drives
     │   ├── immich

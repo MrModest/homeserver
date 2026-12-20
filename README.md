@@ -28,6 +28,17 @@ Each enrolled machine can read the entire vault.
 Check decryption with `sops decrypt vars/vault.sops.yml >/dev/null`. Edit
 secrets with `sops edit vars/vault.sops.yml`.
 
+## Application state and restores
+
+Ansible provisions Grafana datasources. Restore Grafana dashboards from the
+Grafana data backup.
+
+Ansible seeds the Hatchdoor vault registry on first deployment. Hatchdoor owns
+the registry after that. Recover the live registry from its state backup.
+
+Ansible installs Cronicle and the PostgreSQL dump helper. Cronicle manages the
+live job schedules. Restore those definitions from Cronicle state.
+
 ## Current hardware
 
 - Home server CPU: Intel Xeon E3-1245 v5, 4 cores / 8 threads, 3.5 GHz base and up to 3.9 GHz turbo.
@@ -82,7 +93,7 @@ secrets with `sops edit vars/vault.sops.yml`.
 {
   "data-root": "/mnt/pools/fast/docker/data-root",
   "storage-driver": "overlay2", // no needs to use zfs-driver since zfs 2.0
-  "log-driver": "json-file", // for 'promtail' and 'loki'
+  "log-driver": "json-file", // Alloy collects these logs for Loki
   "log-opts": {
     "max-size": "1m",
     "max-file": "1"
@@ -104,7 +115,7 @@ secrets with `sops edit vars/vault.sops.yml`.
     - [x] Fix docker metrics providing
     - [x] Fix immich metrics providing
   - [ ] Configure host logs and metrics
-    - [x] Install Promtail to push `/var/log/*` logs to Loki
+    - [x] Collect `/var/log/*` with Alloy and send it to Loki
     - [x] Push Storage/RAM/CPU of host machine to Prometheus
     - [ ] Collect ZFS related metrics
       - [ ] Error rate
@@ -135,7 +146,7 @@ secrets with `sops edit vars/vault.sops.yml`.
   - [ ] Configure [LDAP](https://docs.goauthentik.io/docs/add-secure-apps/providers/ldap/)
   - [x] Configure SSO for Immich as a first app ([doc](https://docs.goauthentik.io/integrations/services/immich/))
 - [x] Configure local DNS
-  - [x] Setup [PiHole](https://github.com/pi-hole/docker-pi-hole/?tab=readme-ov-file#quick-start)
+  - [x] Deploy Pi-hole on the Raspberry Pi with `pi_main.yml`
 
 ### Docker Applications
 - [x] [Immich](https://github.com/immich-app/immich)
@@ -143,14 +154,12 @@ secrets with `sops edit vars/vault.sops.yml`.
 - [x] [Paperless](https://github.com/paperless-ngx/paperless-ngx)
 - [x] [OpenCloud](https://github.com/opencloud-eu/opencloud)
 - [x] [glance](https://github.com/glanceapp/glance)
-- [x] [Portainer](https://docs.portainer.io/v/2.20/start/install-ce/server/docker/linux)
 - [x] [Karakeep](https://github.com/karakeep-app/karakeep)
 - [X] [Wallos](https://github.com/ellite/Wallos)
 - [x] [Cronicle](https://github.com/jhuckaby/Cronicle)
   - [ ] Move to docker container
 - [x] [AriaNg](https://hub.docker.com/r/hurlenko/aria2-ariang)
 - [ ] [metube](https://github.com/alexta69/metube)
-- [x] [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF/tree/main)
 - [x] [Jellyfin](https://jellyfin.org/docs/general/installation/container)
 - [x] [Grist](https://github.com/gristlabs/grist-core)
 - [x] [SilverBullet](https://github.com/silverbulletmd/silverbullet)
@@ -158,7 +167,6 @@ secrets with `sops edit vars/vault.sops.yml`.
 - [x] [n8n](https://docs.n8n.io/hosting/installation/docker/)
 - [ ] [NoteCalc](https://github.com/bbodi/notecalc3)
 - [ ] [Open Speed Test](https://hub.docker.com/r/openspeedtest/latest)
-- [ ] [pgAdmin](https://hub.docker.com/r/dpage/pgadmin4/)
 - [x] [changedetection.io](https://github.com/dgtlmoon/changedetection.io)
 - [ ] Syncthings
   - [ ] Configure sync Paperless folders to OpenCloud
