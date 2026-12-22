@@ -168,6 +168,7 @@ live job schedules. Restore those definitions from Cronicle state.
 - [ ] [NoteCalc](https://github.com/bbodi/notecalc3)
 - [ ] [Open Speed Test](https://hub.docker.com/r/openspeedtest/latest)
 - [x] [changedetection.io](https://github.com/dgtlmoon/changedetection.io)
+- [x] [Homelable](https://github.com/Pouzor/homelable)
 - [ ] Syncthings
   - [ ] Configure sync Paperless folders to OpenCloud
 
