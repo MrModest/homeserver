@@ -47,6 +47,13 @@ g_services:
   - slug: nogon
     hostname: nogon
     port: 4433
+  - slug: homelable
+    hostname: homelable
+    port: 80
+  - slug: homelable-mcp
+    hostname: homelable-mcp
+    port: 8001
+    flush: true    # MCP streams over HTTP
   - slug: goaliath
     hostname: goaliath
     port: 3000

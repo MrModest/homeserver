@@ -1,0 +1,7 @@
+---
+homelable_app_version: '4.0.0'
+homelable_cors_origins:
+  - 'https://homelable.{{ p_base_domain }}'
+  - 'https://homelable.{{ g_duckdns_domain }}'
+homelable_scanner_ranges:
+  - '192.168.178.0/24'

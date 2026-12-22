@@ -172,6 +172,18 @@
         - applications
         - nogon
 
+    - name: Deploy 'homelable'
+      ansible.builtin.import_role:
+        name: deploy_homelable
+      vars:
+        homelable_secret_key: '{{ v_homelable.secret_key }}'
+        homelable_auth_password_hash: '{{ v_homelable.auth_password_hash }}'
+        homelable_mcp_api_key: '{{ v_homelable.mcp_api_key }}'
+        homelable_mcp_service_key: '{{ v_homelable.mcp_service_key }}'
+      tags:
+        - applications
+        - homelable
+
     - name: Deploy 'goaliath'
       ansible.builtin.import_role:
         name: deploy_goaliath

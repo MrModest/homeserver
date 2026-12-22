@@ -1,0 +1,90 @@
+---
+services:
+  backend:
+    image: ghcr.io/pouzor/homelable-backend:${APP_VERSION}
+    user: '${APP_USER}:${APP_GROUP}'
+    cap_drop: [ALL]
+    sysctls:
+      net.ipv4.ping_group_range: '${APP_GROUP} ${APP_GROUP}'
+    environment:
+      SQLITE_PATH: /app/data/homelab.db
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      SCANNER_RANGES: ${SCANNER_RANGES}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the deployment vault}
+      AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:?Set AUTH_PASSWORD_HASH in the deployment vault}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:?Set MCP_SERVICE_KEY in the deployment vault}
+    volumes:
+      - '${APP_DATA_PATH}/data:/app/data'
+    networks:
+      - default
+      - proxy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8000/api/v1/health']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/pouzor/homelable-frontend:${APP_VERSION}
+    container_name: homelable
+    user: '${APP_USER}:${APP_GROUP}'
+    cap_drop: [ALL]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: '80'
+    # Use the image's pre-rendered vhost, so startup only writes under /tmp.
+    entrypoint: [nginx, '-c', /etc/nginx/homelable-unprivileged.conf, '-g', 'daemon off;']
+    configs:
+      - source: nginx
+        target: /etc/nginx/homelable-unprivileged.conf
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    networks:
+      - default
+      - proxy
+    restart: unless-stopped
+
+  mcp:
+    image: ghcr.io/pouzor/homelable-mcp:${APP_VERSION}
+    container_name: homelable-mcp
+    user: '${APP_USER}:${APP_GROUP}'
+    cap_drop: [ALL]
+    environment:
+      BACKEND_URL: http://backend:8000
+      MCP_API_KEY: ${MCP_API_KEY:?Set MCP_API_KEY in the deployment vault}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:?Set MCP_SERVICE_KEY in the deployment vault}
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    networks:
+      - default
+      - proxy
+    restart: unless-stopped
+
+configs:
+  nginx:
+    content: |
+      pid /tmp/nginx.pid;
+      error_log /dev/stderr;
+      events {}
+      http {
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        access_log /dev/stdout;
+        client_body_temp_path /tmp/client_body;
+        proxy_temp_path /tmp/proxy;
+        fastcgi_temp_path /tmp/fastcgi;
+        uwsgi_temp_path /tmp/uwsgi;
+        scgi_temp_path /tmp/scgi;
+        include /etc/nginx/conf.d/homelable.conf;
+      }
+
+networks:
+  default:
+    driver: bridge
+  proxy:
+    external: true
+    name: nginxnetwork
