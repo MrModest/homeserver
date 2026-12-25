@@ -15,6 +15,17 @@
     resolvers 1.1.1.1
   }
 
+{% for client in prx2_restricted_clients %}
+  @restricted_{{ client.name }} {
+    remote_ip {{ client.ip }}
+    not host{% for slug in client.allow %} {{ slug }}.{{ prx2_duckdns_domain }}{% endfor %}
+
+  }
+  handle @restricted_{{ client.name }} {
+    respond 403
+  }
+
+{% endfor %}
 {% for app in prx2_apps %}
   @{{ app.slug }} host {{ app.slug }}.{{ prx2_duckdns_domain }}
   handle @{{ app.slug }} {
@@ -48,6 +59,17 @@
     resolvers 1.1.1.1
   }
 
+{% for client in prx2_restricted_clients %}
+  @restricted_{{ client.name }}_cf {
+    remote_ip {{ client.ip }}
+    not host{% for slug in client.allow %} {{ slug }}.{{ prx2_cf_domain }}{% endfor %}
+
+  }
+  handle @restricted_{{ client.name }}_cf {
+    respond 403
+  }
+
+{% endfor %}
 {% for app in prx2_apps %}
   @{{ app.slug }}_cf host {{ app.slug }}.{{ prx2_cf_domain }}
   handle @{{ app.slug }}_cf {

@@ -11,6 +11,7 @@
     prx2_duckdns_domain: '{{ g_duckdns_domain }}'
     prx2_cf_domain: '{{ g_cloudflare_domain }}'
     prx2_apps: '{{ g_services }}'
+    prx2_restricted_clients: '{{ g_restricted_clients }}'
   register: t_caddyfile
 
 - name: Restart 'Caddy' container
