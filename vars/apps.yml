@@ -163,3 +163,15 @@ g_services:
     hostname: open-webui-mcp
     port: 8000
     flush: true    # disable buffering — MCP streams SSE
+  - slug: hermes
+    hostname: 192.168.178.120   # Hermes VM (104) on hp-elitedesk, hermes-vm-playbook
+    port: 9120
+    flush: true    # disable buffering — the webapp streams replies
+
+# LAN hosts that may only reach the listed apps through Caddy; any other host gets 403.
+# The Hermes VM's own firewall (proxmox-playbook, 104.fw) lets it reach nothing
+# else on the LAN, so this is its only way in.
+g_restricted_clients:
+  - name: hermes_vm
+    ip: 192.168.178.120
+    allow: [hatchdoor, cliproxy, authentik]

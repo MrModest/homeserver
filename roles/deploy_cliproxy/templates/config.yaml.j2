@@ -19,6 +19,12 @@ api-keys:
   - '{{ key }}' # {{ name }}
 {% endfor %}
 
+# Without this, CLIProxy adds Codex's built-in image_generation tool to every
+# chat request. Clients that can't read its output (Hermes) then get an empty
+# reply. "chat" stops that on chat endpoints; /v1/images/generations still works.
+multimedia:
+  disable-image-generation: 'chat'
+
 # Feeds CPAMP's request monitoring.
 usage-statistics-enabled: true
 

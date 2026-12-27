@@ -10,4 +10,7 @@ prx2_apps:
     hostname: placeholder
     port: placeholder
 
+# Clients limited to some apps: [{name, ip, allow: [slug, ...]}]. Others get 403.
+prx2_restricted_clients: []
+
 prx2_caddy_version: 2.10.2

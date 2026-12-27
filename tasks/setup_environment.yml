@@ -76,6 +76,7 @@
     prx2_cf_api_token: '{{ v_cloudflare.api_token }}'
     prx2_cf_domain: '{{ g_cloudflare_domain }}'
     prx2_apps: '{{ g_services }}'
+    prx2_restricted_clients: '{{ g_restricted_clients }}'
   tags:
     - reverse_proxy
 
