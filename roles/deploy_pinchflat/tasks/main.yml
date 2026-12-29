@@ -32,7 +32,7 @@
       vars:
         t_pinchflat_url: 'http://{{ t_pinchflat_containers.results[0].container.NetworkSettings.Networks.nginxnetwork.IPAddress }}:8945'
 
-    - name: Install the lifecycle script for the Про Миру и Гошу source
+    - name: Install the Pinchflat lifecycle script
       ansible.builtin.copy:
         src: lifecycle
         dest: '{{ p_dirs.apps_data }}/pinchflat/config/extras/user-scripts/lifecycle'
