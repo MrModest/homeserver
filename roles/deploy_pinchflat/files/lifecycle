@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# Pinchflat lifecycle script for one channel: trims episode NFO plots to the
-# first synopsis paragraph and names its single season folder "All episodes".
+# Pinchflat lifecycle script: names each channel's single season folder
+# "All episodes" and, for one channel, trims episode NFO plots to the first
+# synopsis paragraph.
 import html
 import json
 import os
@@ -10,7 +11,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-CHANNEL_ID = 'UCDL9XukzFVU7rfOS6-m-EHQ'  # Про Миру и Гошу (@miragosha)
+TRIM_CHANNEL_ID = 'UCDL9XukzFVU7rfOS6-m-EHQ'  # Про Миру и Гошу (@miragosha)
 # Shorter first paragraphs are title labels ("10я серия"); synopses run 80+ chars.
 MIN_SYNOPSIS_CHARS = 60
 PLOT = re.compile(r'(<plot>)(.*?)(</plot>)', re.S)
@@ -89,9 +90,8 @@ def write_atomic(path, text):
 def main(event, payload=None):
     if event == 'media_downloaded':
         item = json.loads(payload)
-        if (item.get('source') or {}).get('collection_id') != CHANNEL_ID:
-            return
-        if trim_file(item.get('nfo_filepath')):
+        trim = (item.get('source') or {}).get('collection_id') == TRIM_CHANNEL_ID
+        if trim and trim_file(item.get('nfo_filepath')):
             print('trimmed', item['nfo_filepath'])
         season_nfo = ensure_season_nfo(item.get('media_filepath'))
         if season_nfo:

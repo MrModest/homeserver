@@ -1,5 +1,11 @@
 ---
 - name: Set up the Kids TV Pinchflat media profile
+  vars:
+    # One season per channel. Episodes are numbered YYMMDDHH from the UTC upload time;
+    # adding minutes would overflow Jellyfin's 32-bit episode number.
+    t_pinchflat_output_template: '{% raw %}/shows/{{ source_custom_name }}/Season 1/s01e%(timestamp>%y%m%d%H|00000000)S - {{ title }}.{{ ext }}{% endraw %}'
+    t_pinchflat_kids_tv_profiles: >-
+      {{ t_pinchflat_profiles.json.data | selectattr('name', 'equalto', 'Kids TV') | list }}
   module_defaults:
     ansible.builtin.uri:
       url: '{{ t_pinchflat_url }}/api/media_profiles'
@@ -17,18 +23,31 @@
       retries: 20
       delay: 3
 
-    - name: Create the Kids TV profile with year-based seasons and local metadata
+    - name: Create the Kids TV profile with a single season and local metadata
       ansible.builtin.uri:
         method: POST
         body_format: json
         body:
           media_profile:
             name: Kids TV
-            output_path_template: '{% raw %}/shows/{{ source_custom_name }}/{{ season_by_year__episode_by_date_and_index }} - {{ title }}.{{ ext }}{% endraw %}'
+            output_path_template: '{{ t_pinchflat_output_template }}'
             download_nfo: true
             download_source_images: true
             download_thumbnail: true
             shorts_behaviour: exclude
         status_code: 201
-      when: "'Kids TV' not in (t_pinchflat_profiles.json.data | map(attribute='name') | list)"
+      when: t_pinchflat_kids_tv_profiles | length == 0
+      changed_when: true
+
+    - name: Update the output path of the existing Kids TV profile
+      ansible.builtin.uri:
+        url: '{{ t_pinchflat_url }}/api/media_profiles/{{ t_pinchflat_kids_tv_profiles[0].id }}'
+        method: PUT
+        body_format: json
+        body:
+          media_profile:
+            output_path_template: '{{ t_pinchflat_output_template }}'
+      when:
+        - t_pinchflat_kids_tv_profiles | length > 0
+        - t_pinchflat_kids_tv_profiles[0].output_path_template != t_pinchflat_output_template
       changed_when: true
